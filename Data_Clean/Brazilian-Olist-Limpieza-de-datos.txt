@@ -1,0 +1,40 @@
+# Olist E-Commerce Data Cleaning & Consolidation Pipeline
+
+## Project Overview
+This project transforms raw, multi-table transactional data from the **Brazilian E-Commerce Public Dataset by Olist** (Kaggle) into a clean, analysis-ready master dataset using **Python (Pandas)**. The pipeline resolves missing values, standardizes date formats and text fields, translates product categories from Portuguese to English, and calculates key logistics metrics for downstream SQL analysis and Power BI dashboards.
+
+## Tools Used
+* **Python 3** (Google Colab)
+* **Pandas** & **NumPy**
+
+## Raw Data Quality Audit
+Before merging, five relational CSV tables were audited for missing values and duplicates:
+
+| Table | Rows | Columns | Missing Values | Duplicates |
+| :--- | :---: | :---: | :---: | :---: |
+| `Orders` | 99,441 | 8 | 4,908 | 0 |
+| `Order Items` | 112,650 | 7 | 0 | 0 |
+| `Customers` | 99,441 | 5 | 0 | 0 |
+| `Products` | 32,951 | 9 | 2,448 | 0 |
+| `Translation` | 71 | 2 | 0 | 0 |
+
+## Cleaning & Transformation Steps
+1. **Header & Text Normalization:** Stripped whitespace/hidden characters from column headers, standardized `customer_city` to Title Case, and `customer_state` to Uppercase.
+2. **Date Parsing:** Converted all timestamp columns in `Orders` to `datetime` format (`YYYY-MM-DD HH:MM:SS`).
+3. **Category Translation:** Mapped Portuguese product category names to English using the translation lookup table (`unknown` assigned to unmapped records).
+4. **Feature Engineering:** Created business metrics for delivery performance:
+   * `delivery_days`: Actual days between purchase and customer delivery.
+   * `delay_days`: Difference between actual and estimated delivery date.
+   * `is_late`: Boolean flag identifying late deliveries (`delay_days > 0`).
+   * `total_value`: Sum of item `price` + `freight_value`.
+5. **Relational Merging:** Joined all tables into a single consolidated file (`olist_clean_master.csv`) sorted chronologically.
+
+## Key Output & Findings
+* **Final Clean Dataset:** `112,650 rows` × `24 columns` (`olist_clean_master.csv`).
+* **Date Range:** `2016-09-04` to `2018-09-03`.
+* **Late Delivery Rate:** **6.45%** of delivered items arrived past their estimated delivery date.
+* **Data Note:** `NaN` values in `delivery_days` correspond to canceled or not-yet-delivered orders and were preserved intentionally to maintain transactional accuracy.
+
+## Files Included
+* `01_Olist_Ecommerce_Data_Cleaning.ipynb`: Executed Google Colab notebook with code and outputs.
+* `olist_clean_master.csv`: Final cleaned and merged dataset ready for SQL and Power BI.
